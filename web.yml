@@ -1,0 +1,30 @@
+---
+- name: Configure NGINX web servers on web group
+  hosts: web
+  become: true
+  tasks:
+    - name: Update apt cache and install NGINX
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Deploy custom index.html per web node
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        mode: "0644"
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head><title>{{ inventory_hostname }}</title></head>
+          <body>
+            <h1>Served by {{ inventory_hostname }}</h1>
+            <p>Host-Only IP: {{ ansible_host }}</p>
+          </body>
+          </html>
+
+    - name: Ensure NGINX is started and enabled on boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true

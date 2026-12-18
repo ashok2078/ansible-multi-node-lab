@@ -1,0 +1,6 @@
+---
+db_bind_address: "192.168.56.13"
+app_db_name: appdb
+app_db_user: appuser
+app_db_pass: "CHANGE_ME_PASSWORD"
+app_db_host: "192.168.56.%"

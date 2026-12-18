@@ -1,0 +1,27 @@
+---
+- name: Create application database and user on db1
+  hosts: db
+  become: true
+  vars:
+    app_db_name: appdb
+    app_db_user: appuser
+    app_db_pass: "AppPass@123"
+    app_db_host: "192.168.56.%"
+  tasks:
+    - name: Create application database
+      ansible.builtin.command:
+        cmd: >
+          mariadb -e "CREATE DATABASE IF NOT EXISTS {{ app_db_name }}
+          CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+      register: create_db
+      changed_when: "'Query OK' in create_db.stdout or 'Query OK' in create_db.stderr"
+
+    - name: Create or update application user for lab subnet
+      ansible.builtin.command:
+        cmd: >
+          mariadb -e "CREATE USER IF NOT EXISTS '{{ app_db_user }}'@'{{ app_db_host }}'
+          IDENTIFIED BY '{{ app_db_pass }}';
+          GRANT ALL PRIVILEGES ON {{ app_db_name }}.* TO '{{ app_db_user }}'@'{{ app_db_host }}';
+          FLUSH PRIVILEGES;"
+      register: create_user
+      changed_when: false

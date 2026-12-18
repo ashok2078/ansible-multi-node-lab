@@ -1,0 +1,12 @@
+---
+- name: Apply web role to web servers
+  hosts: web
+  become: true
+  roles:
+    - web
+
+- name: Apply db role to database server
+  hosts: db
+  become: true
+  roles:
+    - db
